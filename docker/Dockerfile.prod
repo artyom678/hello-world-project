@@ -1,0 +1,21 @@
+FROM ubuntu:22.04 AS builder
+
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    cmake \
+    && rm --rf /var/lib/apt/lists/*
+
+WORKDIR /project
+
+COPY . .
+
+RUN chmod +x scripts/build.sh && ./scripts/build.sh Release
+
+
+FROM ubuntu:22.04
+
+WORKDIR /project
+
+COPY --from=builder /project/build/Release/hello-world .
+
+CMD ["./hello-world"]
